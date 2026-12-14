@@ -37,7 +37,7 @@ Source Code: https://github.com/ersilia-os/lazy-sim
 License: Non-commercial
 Contributor: arnaucoma24
 Incorporation Date: '2026-10-19'
-Last Packaging Date: '2026-10-27'
+Last Packaging Date: '2026-12-14'
 Release: v1.0.1
 S3: https://ersilia-models-zipped.s3.eu-central-1.amazonaws.com/eos8nyg.zip
 DockerHub: https://hub.docker.com/r/ersiliaos/eos8nyg
@@ -47,9 +47,9 @@ Docker Architecture:
 Apptainer: https://models-sif.s3.eu-north-1.amazonaws.com/eos8nyg_v1.sif
 Model Size: 1830.0
 Environment Size: 590.0
-Image Size: 4000.93
-Computational Performance 1: 29.95
-Computational Performance 2: 20.08
-Computational Performance 3: 26.54
-Computational Performance 4: 115.61
-Computational Performance 5: 509.93
+Image Size: 1768.63
+Computational Performance 1: 30.1
+Computational Performance 2: 19.27
+Computational Performance 3: 24.08
+Computational Performance 4: 93.73
+Computational Performance 5: 399.69
