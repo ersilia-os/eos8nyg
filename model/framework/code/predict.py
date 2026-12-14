@@ -49,6 +49,20 @@ def _read_hits(path, smiles_of):
     return {q: [hit for _, hit in sorted(hits)] for q, hits in ranked.items()}
 
 
+def _threads():
+    """CPUs this job may use.
+
+    lazy-sim starts one worker process per logical CPU of the machine unless told
+    otherwise, which on a cluster node is far more than the job was given (each
+    worker loads its own copy of the index and the weights).
+    """
+    n = len(os.sched_getaffinity(0))
+    allocated = os.environ.get("SLURM_CPUS_PER_TASK", "")
+    if allocated.isdigit() and int(allocated) > 0:
+        n = min(n, int(allocated))
+    return max(1, n)
+
+
 def neighbours(smiles_list):
     """Return each query's `TOP` nearest library molecules, fused over FEATURIZERS.
 
@@ -65,6 +79,7 @@ def neighbours(smiles_list):
     """
     import lazy_sim
 
+    threads = _threads()
     smiles_of = {}
     per_featurizer = []
     with tempfile.TemporaryDirectory() as tmp:
@@ -72,7 +87,7 @@ def neighbours(smiles_list):
         _write_queries(smiles_list, queries)
         for featurizer in FEATURIZERS:
             hits = os.path.join(tmp, f"{featurizer}.csv")
-            lazy_sim.search(queries, LIBRARY, hits, featurizer, k=TOP)
+            lazy_sim.search(queries, LIBRARY, hits, featurizer, k=TOP, threads=threads)
             per_featurizer.append(_read_hits(hits, smiles_of))
 
     rows = []
