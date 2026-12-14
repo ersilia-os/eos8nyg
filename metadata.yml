@@ -45,8 +45,8 @@ Docker Architecture:
   - AMD64
   - ARM64
 Apptainer: https://models-sif.s3.eu-north-1.amazonaws.com/eos8nyg_v1.sif
-Model Size: 1731.0
-Environment Size: 587.0
+Model Size: 1830.0
+Environment Size: 590.0
 Image Size: 4000.93
 Computational Performance 1: 29.95
 Computational Performance 2: 20.08
