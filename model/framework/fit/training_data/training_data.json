@@ -1,0 +1,139 @@
+{
+  "eos_id": "eos8nyg",
+  "slug": "reference-library-similarity",
+  "task": "Sampling",
+  "subtask": "Similarity search",
+  "status": "partial",
+  "caveat": "SMILES are as standardised by Ersilia: largest fragment, neutral, no stereochemistry. The library mixes five sources, one of them commercial (ChemDiv), and no row says where it comes from. The data behind the three embedding models is not stored.",
+  "licence_note": "The library mixes ChEMBL 36, ChEBI, DrugBank, the Drug Repurposing Hub and a ChemDiv set. The licence value covers only ChEMBL, ChEBI and DrugBank; no terms were recorded for the other two. The data of the embedding models has other terms: none established for PubChem18 (NOASSERTION), CC BY-NC 4.0 for the Mol-JEPA dataset, and Enamine's terms for the REAL subset. Licence values are copied from the December record and are under review.",
+  "label_origin": "none",
+  "negatives": "none",
+  "training_subset": "none",
+  "data_match": "none",
+  "libraries": [
+    {
+      "name": "ersilia-reference-library-v0",
+      "status": "stored",
+      "dataset_role": "search-library",
+      "dataset": "Ersilia Reference Library v0 (ersilia_reference_library_1M_v0): ChEMBL 36 selection, ChEBI, ChemDiv antibacterial library, Drug Repurposing Hub and DrugBank",
+      "file": "data/ersilia_reference_library_1M_v0.csv",
+      "n_rows": 1355109,
+      "label_type": "none",
+      "n_dropped": 0,
+      "n_unparseable_smiles": 0,
+      "source": "https://github.com/ersilia-os/ersilia-model-hub-maintained-inputs/blob/7b4f378351cb480db61018198a19356eb288a3f7/inputs/reference_library_smiles.csv",
+      "source_key": "column standardized_smiles",
+      "dataset_url": "https://github.com/ersilia-os/ersilia-model-hub-maintained-inputs",
+      "data_license": "CC-BY-SA-3.0 AND CC-BY-4.0 AND CC-BY-NC-4.0",
+      "data_license_source": "https://chembl.gitbook.io/chembl-interface-documentation/about#data-licensing; https://www.ebi.ac.uk/chebi/aboutChebiForward.do; https://go.drugbank.com/legal/terms_of_use",
+      "data_license_basis": "database-terms",
+      "reason": "The model searches its three indexes (CLAMP, SAND, Mol-JEPA) over this library at every run and returns the SMILES from library.db.",
+      "evidence": "Rewriting the stored file with the columns id and smiles gives sha256 7ac49f53657cdf1621fe4328907ebe59776311aeae9066559f565b1f05fa87a1, the value in checkpoints/library/manifest.json of this model, so rows and order are the same. The three index files (clamp.tv, sand.tv, moljepa.tv) each hold 1,355,109 molecules. The SMILES column alone gives the sha256 of the source file (9437df08...). Sources and counts: scripts/00_build_reference_library.py and notebooks/03_merged_dataset_filtering.ipynb in the source repository. ChemDiv: the links inside data/raw/Antibacterial_Library_13880.zip (commit 78ea0525) go to chemdiv.com. Checked 2026-12-29.",
+      "confidence": "high",
+      "note": "Built by Ersilia by clustering and picking one molecule per cluster. Counts in the notebook, before 51 repeated molecules were removed in May 2026: ChEMBL 1,280,859, ChEBI 53,014, ChemDiv 11,917, DrugBank 7,522, Drug Repurposing Hub 1,848. The second column, inchikey, was added when the library was indexed; the source has only SMILES.",
+      "training_subset": "full",
+      "data_match": "exact"
+    },
+    {
+      "name": "pubchem18-clamp",
+      "status": "pointer",
+      "dataset_role": "supervised-pretraining",
+      "dataset": "PubChem18 as prepared by the CLAMP authors: molecules, bioassays and assay descriptions (PubChem 2018)",
+      "n_compounds": 2120811,
+      "label_type": "binary",
+      "label_rule": "active or inactive in the PubChem assay",
+      "label_origin": "measured",
+      "negatives": "measured",
+      "training_subset": "none",
+      "data_match": "none",
+      "reason_code": "public_dataset",
+      "reason": "The authors publish the prepared set (1.6 GB zip), so it is linked.",
+      "dataset_url": "https://cloud.ml.jku.at/s/2ybfLRXWSYb4DZN/download",
+      "data_license": "NOASSERTION",
+      "data_license_source": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
+      "data_license_basis": "database-terms",
+      "copied_from": "eos3l5f",
+      "evidence": "The weights (clamp_compound_encoder_v1.npz, sha256 9ddd688c...) hold the same numbers as the authors' checkpoint.pt, compared on four of its six arrays (three bias vectors and the last weight matrix). hp.json of that checkpoint has dataset ./data/pubchem_large/ and split time_a. data/pubchem.md in ml-jku/clamp links this file and gives its size. The checkpoint stopped after 8 epochs and 1,273,712 steps of 1,024 pairs: the full training part counted in the record of eos3l5f, not the actives alone. The weights file is the same in eos8nyg, eos1bgt, eos3pu0, eos9b1c, eos8698 and eos80al (same size, S3 checksum and recorded sha256).",
+      "confidence": "high",
+      "note": "CLAMP compound encoder, rewritten by Ersilia to run without PyTorch. Trained on the oldest 60% of the assays, with active and inactive results; the molecules that are also in MoleculeNet were not removed."
+    },
+    {
+      "name": "enamine-real-sand",
+      "status": "unreleased",
+      "dataset_role": "supervised-pretraining",
+      "dataset": "Enamine REAL Database, 1% diverse subset; pairs labelled with ROSHAMBO2 3D shape-alignment scores (REAL release not stated)",
+      "n_compounds": 10000000,
+      "label_origin": "computed",
+      "training_subset": "none",
+      "data_match": "none",
+      "reason_code": "commercial",
+      "reason": "The authors did not release their subset, and it is Enamine catalogue data.",
+      "copied_from": "eos5mnx",
+      "evidence": "The weights (sand_encoder_v1.npz, sha256 ee72a209...) hold the same numbers as sand_no_comp.ckpt of eos5mnx, compared on 12 of its 83 arrays; that file has the size and tensor checksums of the one in release v1.0.0 of pfizer-opensource/SAND, and its log folder is named roshambo_no_compression. Training data: sections 4.1 and 4.2 of the paper, https://proceedings.mlr.press/v306/winter26a.html. The weights file is the same in eos8nyg, eos1bgt, eos3pu0, eos9b1c, eos8698 and eos80al (same size, S3 checksum and recorded sha256).",
+      "confidence": "medium",
+      "note": "SAND encoder without compression, rewritten by Ersilia to run without PyTorch. Scores were computed for 200,000 random query molecules, each against its 2,048 closest molecules. The paper says 1% and about 10 million, but also that REAL has about 10 billion, so the share is nearer 0.1%. The test sets were other Enamine REAL molecules and 1,000 ChEMBL molecules."
+    },
+    {
+      "name": "mol-jepa-dataset",
+      "status": "pointer",
+      "dataset_role": "self-supervised-pretraining",
+      "dataset": "Mol-JEPA dataset: ChEMBL, TDC, PubChem PCBA, nabla2DFT and Enamine REAL molecules, with measured and computed data",
+      "n_compounds": 4663780,
+      "label_type": "none",
+      "training_subset": "none",
+      "data_match": "none",
+      "reason_code": "too_large",
+      "reason": "243 GB on Hugging Face.",
+      "dataset_url": "https://huggingface.co/datasets/Flogrammer/Mol-JEPA-dataset",
+      "data_license": "CC-BY-NC-4.0",
+      "data_license_source": "https://huggingface.co/datasets/Flogrammer/Mol-JEPA-dataset",
+      "data_license_basis": "deposit-metadata",
+      "copied_from": "eos9q2i",
+      "evidence": "The weights (moljepa_4c912b4.safetensors, sha256 a4435921...) are model.safetensors of Flogrammer/Mol-JEPA on Hugging Face, revision 4c912b4, and the file of eos9q2i. arXiv 2608.22642, section 3.1 and table 1; the dataset page says it was used to train Mol-JEPA. The number of molecules was counted in the record of eos9q2i. The weights file is the same in eos8nyg, eos1bgt, eos3pu0, eos9b1c, eos8698 and eos80al (same size, S3 checksum and recorded sha256).",
+      "confidence": "medium",
+      "note": "The dataset was changed on Hugging Face in November 2026, after the paper (4.66 million), so the exact training list is not known. Two of its data types, CLOOME and ChemGPT, were not used for these weights. The model learns to predict hidden data types, so there is no single label. The sources keep their own terms."
+    }
+  ],
+  "approvals": [
+    {
+      "gate": "data",
+      "decision": "store the library",
+      "by": "GemmaTuron",
+      "date": "2026-12-02",
+      "note": "library stored; CLAMP, SAND, Mol-JEPA as pointers"
+    },
+    {
+      "gate": "mapping",
+      "decision": "ok",
+      "by": "GemmaTuron",
+      "date": "2026-12-02",
+      "note": ""
+    },
+    {
+      "gate": "licence",
+      "decision": "CC-BY-SA-3.0 AND CC-BY-4.0 AND CC-BY-NC-4.0",
+      "by": "GemmaTuron",
+      "date": "2026-12-02",
+      "note": "ChEMBL, ChEBI and DrugBank licences for the library"
+    },
+    {
+      "gate": "bucket",
+      "decision": "public",
+      "by": "GemmaTuron",
+      "date": "2026-12-02",
+      "note": ""
+    },
+    {
+      "gate": "upload",
+      "decision": "upload and push",
+      "by": "GemmaTuron",
+      "date": "2026-12-02",
+      "note": ""
+    }
+  ],
+  "migration": {
+    "from": "December 2026 record (training_data.json with manifest and provenance tables)",
+    "collected": "December 2026",
+    "converted": "2026-12-29"
+  }
+}
